@@ -1,0 +1,8 @@
+const TypesMotorisation = Object.freeze({
+  DIESEL: 'DIESEL',
+  ESSENCE: 'ESSENCE',
+  ELECTRIQUE: 'ELECTRIQUE',
+  HYBRIDE: 'HYBRIDE'
+});
+
+module.exports = TypesMotorisation;

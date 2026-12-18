@@ -1,0 +1,15 @@
+{
+  "name": "agence-location-vehicule",
+  "version": "1.0.0",
+  "description": "Gestion de la location de véhicules d'une agence (version naïve)",
+  "license": "ISC",
+  "type": "commonjs",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "test": "jest"
+  },
+  "devDependencies": {
+    "jest": "^30.5.2"
+  }
+}
