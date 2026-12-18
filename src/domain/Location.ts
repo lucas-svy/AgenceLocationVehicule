@@ -1,12 +1,28 @@
-const DatesLocation = require("./DatesLocation");
-const Prix = require("./Prix");
-const StatutLocation = require("./StatutLocation");
-const Vehicule = require("./Vehicule");
-const { verifierTransition } = require("./TransitionLocation");
-const { DonneesInvalides, AnnulationImpossible, OperationNonAutorisee } = require("./errors");
+import DatesLocation from "./DatesLocation";
+import Prix from "./Prix";
+import StatutLocation, { type Statut } from "./StatutLocation";
+import Vehicule from "./Vehicule";
+import { verifierTransition } from "./TransitionLocation";
+import { DonneesInvalides, AnnulationImpossible, OperationNonAutorisee } from "./errors";
 
 class Location {
-  constructor({ id = null, clientId, vehiculeId, dates, prix, statut = StatutLocation.RESERVEE, dateAnnulation = null }) {
+  id: number | null;
+  clientId: number;
+  vehiculeId: number;
+  dates: DatesLocation;
+  prix: Prix;
+  statut: Statut;
+  dateAnnulation: Date | null;
+
+  constructor({ id = null, clientId, vehiculeId, dates, prix, statut = StatutLocation.RESERVEE, dateAnnulation = null }: {
+    id?: number | null;
+    clientId?: number | null;
+    vehiculeId?: number | null;
+    dates: DatesLocation;
+    prix: Prix;
+    statut?: Statut;
+    dateAnnulation?: Date | null;
+  }) {
     if (clientId === null || clientId === undefined) {
       throw new DonneesInvalides("Le client de la location est obligatoire.");
     }
@@ -40,27 +56,22 @@ class Location {
     this.dateAnnulation = dateAnnulation;
   }
 
-  // Le prix est figé à la réservation : prix journalier du véhicule × nombre de jours.
-  static reserver({ clientId, vehicule, dates }) {
+  static reserver({ clientId, vehicule, dates, prix }: { clientId: number | null; vehicule: Vehicule; dates: DatesLocation; prix: Prix }): Location {
     if (!(vehicule instanceof Vehicule)) {
       throw new DonneesInvalides("Le véhicule doit être une instance de Vehicule.");
     }
-
-    const centimes = vehicule.prix.montant * dates.nombreDeJours();
-    const prix = new Prix(centimes / 100);
     return new Location({ clientId, vehiculeId: vehicule.id, dates, prix });
   }
 
-  estActive() {
+  estActive(): boolean {
     return this.statut === StatutLocation.RESERVEE || this.statut === StatutLocation.EN_COURS;
   }
 
-  // Une location bloque le véhicule si elle est active et chevauche les dates demandées.
-  bloque(dates) {
+  bloque(dates: DatesLocation): boolean {
     return this.estActive() && this.dates.chevauche(dates);
   }
 
-  annuler(clientId, maintenant = new Date()) {
+  annuler(clientId: number, maintenant: Date = new Date()): void {
     if (clientId !== this.clientId) {
       throw new OperationNonAutorisee("Seul le client de la location peut l'annuler.");
     }
@@ -72,15 +83,15 @@ class Location {
     this.dateAnnulation = new Date(maintenant.getTime());
   }
 
-  demarrer() {
+  demarrer(): void {
     verifierTransition(this.statut, StatutLocation.EN_COURS);
     this.statut = StatutLocation.EN_COURS;
   }
 
-  terminer() {
+  terminer(): void {
     verifierTransition(this.statut, StatutLocation.TERMINEE);
     this.statut = StatutLocation.TERMINEE;
   }
 }
 
-module.exports = Location;
+export default Location;

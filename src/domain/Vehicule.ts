@@ -1,12 +1,34 @@
-const Prix = require("./Prix");
-const TypesBoiteDeVitesse = require("./TypesBoiteDeVitesse");
-const TypesMotorisation = require("./TypesMotorisation");
-const TypesVehicule = require("./TypesVehicule");
-const { DonneesInvalides } = require("./errors");
+import Prix from "./Prix";
+import TypesBoiteDeVitesse, { type BoiteDeVitesse } from "./TypesBoiteDeVitesse";
+import TypesMotorisation, { type Motorisation } from "./TypesMotorisation";
+import TypesVehicule, { type TypeVehicule } from "./TypesVehicule";
+import { DonneesInvalides } from "./errors";
 
 
 class Vehicule {
-    constructor({ id = null, type, marque, modele, couleur, puissance, motorisation, boite, annee, prixJournalier}) {
+    id: number | null;
+    type: TypeVehicule;
+    marque: string;
+    modele: string;
+    couleur: string;
+    puissance: string;
+    motorisation: Motorisation;
+    boite: BoiteDeVitesse;
+    annee: number;
+    prixJournalier: Prix;
+
+    constructor({ id = null, type, marque, modele, couleur, puissance, motorisation, boite, annee, prixJournalier}: {
+        id?: number | null;
+        type: TypeVehicule;
+        marque: string;
+        modele: string;
+        couleur: string;
+        puissance: string;
+        motorisation: Motorisation;
+        boite: BoiteDeVitesse;
+        annee: number;
+        prixJournalier: Prix;
+    }) {
         if (typeof marque !== "string" || marque.trim().length === 0) {
           throw new DonneesInvalides(
             "La marque du véhicule est obligatoire.",
@@ -66,4 +88,4 @@ class Vehicule {
     }
 }
 
-module.exports = Vehicule;
+export default Vehicule;

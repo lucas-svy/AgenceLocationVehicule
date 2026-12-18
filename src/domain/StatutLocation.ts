@@ -5,4 +5,6 @@ const StatutLocation = Object.freeze({
   ANNULEE: 'ANNULEE'
 });
 
-module.exports = StatutLocation;
+export type Statut = (typeof StatutLocation)[keyof typeof StatutLocation];
+
+export default StatutLocation;

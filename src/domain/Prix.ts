@@ -1,14 +1,16 @@
-const { DonneesInvalides } = require("./errors");
+import { DonneesInvalides } from "./errors";
 
 class Prix {
-  constructor(montantEuros) {
+  montant: number;
+
+  constructor(montantEuros: number) {
     if (!Number.isFinite(montantEuros) || montantEuros <= 0) {
       throw new DonneesInvalides("Le montant doit être un nombre fini et strictement positif.");
     }
 
     const montantCentimes = montantEuros * 100;
     const montantArrondi = Math.round(montantCentimes); 
-    const tolerance = Number.EPSILON * Math.max(1, Math.abs(montantCentimes)) * 4; //Permet à distinguer un écart dû à l'arrondi d'un vrai montant avec une fraction de centime  //Empêche d’utiliser un arrondi pour accepter une vraie fraction de centime.
+    const tolerance = Number.EPSILON * Math.max(1, Math.abs(montantCentimes)) * 4;
 
     if (!Number.isSafeInteger(montantArrondi) || Math.abs(montantCentimes - montantArrondi) > tolerance) {
       throw new DonneesInvalides("Le montant ne peut pas contenir de fraction de centime.");
@@ -16,13 +18,17 @@ class Prix {
     this.montant = montantArrondi;
   }
 
-  estUnNombre() {
+  estUnNombre(): boolean {
     return Number.isSafeInteger(this.montant);
   }
 
-  estPositif() {
+  estPositif(): boolean {
     return this.montant > 0;
+  }
+
+  avecRemise(remiseEnPourcentage: number): Prix {
+    return new Prix(Math.round(this.montant * (1 - remiseEnPourcentage / 100)) / 100);
   }
 }
 
-module.exports = Prix;
+export default Prix;

@@ -5,4 +5,6 @@ const TypesMotorisation = Object.freeze({
   HYBRIDE: 'HYBRIDE'
 });
 
-module.exports = TypesMotorisation;
+export type Motorisation = (typeof TypesMotorisation)[keyof typeof TypesMotorisation];
+
+export default TypesMotorisation;

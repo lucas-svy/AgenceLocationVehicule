@@ -4,5 +4,6 @@ const TypesVehicule = Object.freeze({
   UTILITAIRE: 'UTILITAIRE'
 });
 
+export type TypeVehicule = (typeof TypesVehicule)[keyof typeof TypesVehicule];
 
-module.exports = TypesVehicule;
+export default TypesVehicule;

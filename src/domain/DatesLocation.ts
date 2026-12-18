@@ -1,9 +1,9 @@
-const { DonneesInvalides } = require("./errors");
+import { DonneesInvalides } from "./errors";
 
 const UN_JOUR_MS = 24 * 60 * 60 * 1000;
 
-function estJourEntier(date) {
-  return date instanceof Date && !isNaN(date)
+function estJourEntier(date: Date): boolean {
+  return date instanceof Date && !isNaN(date.getTime())
     && date.getUTCHours() === 0 && date.getUTCMinutes() === 0
     && date.getUTCSeconds() === 0 && date.getUTCMilliseconds() === 0;
 }
@@ -11,7 +11,10 @@ function estJourEntier(date) {
 // Période de location en jours entiers [dateDebut, dateFin[ :
 // du 10 au 13 = 3 jours facturés, le véhicule est rendu le 13 et peut être reloué ce jour-là.
 class DatesLocation {
-  constructor(dateDebut, dateFin) {
+  readonly dateDebut: Date;
+  readonly dateFin: Date;
+
+  constructor(dateDebut: Date, dateFin: Date) {
     if (!estJourEntier(dateDebut)) {
       throw new DonneesInvalides("La date de début doit être un jour entier valide.");
     }
@@ -29,22 +32,17 @@ class DatesLocation {
     Object.freeze(this);
   }
 
-  // Raccourci : DatesLocation.du("2027-01-10", "2027-01-13")
-  static du(debut, fin) {
-    return new DatesLocation(new Date(`${debut}T00:00:00Z`), new Date(`${fin}T00:00:00Z`));
+  nombreDeJours(): number {
+    return Math.round((this.dateFin.getTime() - this.dateDebut.getTime()) / UN_JOUR_MS);
   }
 
-  nombreDeJours() {
-    return Math.round((this.dateFin - this.dateDebut) / UN_JOUR_MS);
-  }
-
-  chevauche(autres) {
+  chevauche(autres: DatesLocation): boolean {
     return this.dateDebut < autres.dateFin && autres.dateDebut < this.dateFin;
   }
 
-  aCommenceLe(maintenant) {
+  aCommenceLe(maintenant: Date): boolean {
     return maintenant >= this.dateDebut;
   }
 }
 
-module.exports = DatesLocation;
+export default DatesLocation;

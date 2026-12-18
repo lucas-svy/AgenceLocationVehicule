@@ -1,9 +1,14 @@
-const { DonneesInvalides } = require("./errors");
+import { DonneesInvalides } from "./errors";
 
 const FORMAT_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 class Client {
-  constructor({ id = null, nom, prenom, email }) {
+  id: number | null;
+  nom: string;
+  prenom: string;
+  email: string;
+
+  constructor({ id = null, nom, prenom, email }: { id?: number | null; nom: string; prenom: string; email: string }) {
     if (typeof nom !== "string" || nom.trim().length === 0) {
       throw new DonneesInvalides("Le nom du client est obligatoire.");
     }
@@ -23,4 +28,4 @@ class Client {
   }
 }
 
-module.exports = Client;
+export default Client;
